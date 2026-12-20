@@ -34,6 +34,12 @@ export default function AuthGate() {
       }
       setPassword("");
     } catch (requestError) {
+      if (requestError.code === "ADMIN_SIGNUP_DISABLED") {
+        setMode("login");
+        setStep("form");
+        setOtp("");
+        setPassword("");
+      }
       setError(requestError.message || "Authentication could not be completed.");
     } finally {
       setBusy(false);
