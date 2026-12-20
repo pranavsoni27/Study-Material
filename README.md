@@ -80,14 +80,15 @@ email-only admin bypass.
 5. Redeploy after setting the variables. For local testing, copy
    `.env.example` to `.env.local` and fill it in. Keep real keys out of Git.
 
-The fixed primary admin is `pranavsoni2702@gmail.com`. Admin mode is an
-unchecked request in the sign-in form, not a way to grant privileges. The
-primary admin can add/remove other admin emails in the account menu; the server
-checks admin status, and every user must still authenticate through a verified
-password account or an enabled OAuth provider. Admin Google sign-in avoids an
-email code because Google verifies the identity.
+The built-in admin accounts are `pranavsoni2702@gmail.com` and
+`parassoni2429y@gmail.com`. Admin mode is an unchecked request in the sign-in
+form, not a way to grant privileges. The primary admin can add/remove other
+admin emails in the account menu; the server checks admin status, and every user
+must still authenticate through a verified password account or an enabled OAuth
+provider. Admin Google sign-in avoids an email code because Google verifies the
+identity.
 
-To provision the primary admin without public signup, create the user in
+To provision either built-in admin without public signup, create that user in
 Supabase Authentication → Users → Add user, mark the email as confirmed, and
 set a strong, unique password. Then sign in through the normal email/password
 form. Do not use the email address as the password. Admin sessions still use

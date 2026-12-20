@@ -5,7 +5,10 @@ import {
   jsonResponse,
 } from "../lib/auth-utils.mjs";
 
-const INITIAL_ADMIN_EMAIL = "pranavsoni2702@gmail.com";
+const BUILT_IN_ADMIN_EMAILS = new Set([
+  "pranavsoni2702@gmail.com",
+  "parassoni2429y@gmail.com",
+]);
 
 function configuredAdmins() {
   return (process.env.ADMIN_EMAILS || "")
@@ -38,9 +41,10 @@ export default async function adminEmails(request) {
         .select("email, created_at")
         .order("email");
       if (error) throw error;
+      const fixedEmails = new Set([...BUILT_IN_ADMIN_EMAILS, ...configuredAdmins()]);
       const emails = new Map(
-        [INITIAL_ADMIN_EMAIL, ...configuredAdmins(), ...(data || []).map((item) => item.email)]
-          .map((email) => [email.toLowerCase(), { email: email.toLowerCase(), fixed: email.toLowerCase() === INITIAL_ADMIN_EMAIL || configuredAdmins().includes(email.toLowerCase()) }]),
+        [...fixedEmails, ...(data || []).map((item) => item.email)]
+          .map((email) => [email.toLowerCase(), { email: email.toLowerCase(), fixed: fixedEmails.has(email.toLowerCase()) }]),
       );
       return jsonResponse({ emails: [...emails.values()].sort((a, b) => a.email.localeCompare(b.email)) });
     }
@@ -58,8 +62,8 @@ export default async function adminEmails(request) {
     }
 
     if (action === "remove") {
-      if (email === INITIAL_ADMIN_EMAIL || configuredAdmins().includes(email)) {
-        return jsonResponse({ error: "The configured primary admin cannot be removed here." }, 400);
+      if (BUILT_IN_ADMIN_EMAILS.has(email) || configuredAdmins().includes(email)) {
+        return jsonResponse({ error: "A configured admin cannot be removed here." }, 400);
       }
       const { error } = await serviceClient.from("admin_allowlist").delete().eq("email", email);
       if (error) throw error;

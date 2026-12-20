@@ -4,7 +4,10 @@ import { callAccountFunction, getDeviceId, supabase, supabaseConfigured } from "
 const AuthContext = createContext(null);
 const REMEMBERED_ACCOUNTS_KEY = "study-material-remembered-accounts";
 const ADMIN_MODE_KEY = "study-material-admin-requested";
-const PRIMARY_ADMIN_EMAIL = "pranavsoni2702@gmail.com";
+const ADMIN_SIGNIN_ONLY_EMAILS = new Set([
+  "pranavsoni2702@gmail.com",
+  "parassoni2429y@gmail.com",
+]);
 
 function readRememberedAccounts() {
   try {
@@ -205,7 +208,7 @@ export function AuthProvider({ children }) {
   const signUp = useCallback(async (email, password, requestAdmin = false) => {
     if (!supabase) throw new Error("Authentication is not configured. See the Supabase setup instructions.");
     const normalizedEmail = email.trim().toLowerCase();
-    if (normalizedEmail === PRIMARY_ADMIN_EMAIL) {
+    if (ADMIN_SIGNIN_ONLY_EMAILS.has(normalizedEmail)) {
       const error = new Error("The admin account uses sign-in only. Enter its existing password.");
       error.code = "ADMIN_SIGNUP_DISABLED";
       throw error;

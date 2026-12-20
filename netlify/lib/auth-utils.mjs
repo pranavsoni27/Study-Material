@@ -1,6 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 
-const INITIAL_ADMIN_EMAIL = "pranavsoni2702@gmail.com";
+const BUILT_IN_ADMIN_EMAILS = new Set([
+  "pranavsoni2702@gmail.com",
+  "parassoni2429y@gmail.com",
+]);
 
 export class HttpError extends Error {
   constructor(message, status = 400, code = "") {
@@ -83,7 +86,7 @@ export async function isAdminEmail(email, serviceClient) {
     .split(/[;,]/)
     .map((item) => item.trim().toLowerCase())
     .filter(Boolean);
-  if (normalizedEmail === INITIAL_ADMIN_EMAIL || configuredAdmins.includes(normalizedEmail)) return true;
+  if (BUILT_IN_ADMIN_EMAILS.has(normalizedEmail) || configuredAdmins.includes(normalizedEmail)) return true;
 
   const { data, error } = await serviceClient
     .from("admin_allowlist")
