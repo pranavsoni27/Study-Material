@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { AlertCircle, Flame, GitBranch, LoaderCircle, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
+import { AlertCircle, Check, GitBranch, LoaderCircle, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
+import FlameLogo from "./FlameLogo.jsx";
 
 export default function AuthGate() {
   const auth = useAuth();
@@ -74,6 +75,9 @@ export default function AuthGate() {
     auth.clearError();
   }
 
+  const displayError = error || auth.error;
+  const backendSetupError = Boolean(displayError && /not configured|schema setup|supabase\/schema\.sql|device registry/i.test(displayError));
+
   if (!auth.ready && auth.configured) {
     return (
       <main className="auth-gate">
@@ -88,123 +92,124 @@ export default function AuthGate() {
   return (
     <main className="auth-gate">
       <section className="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-        <div className="auth-brand"><Flame size={32} aria-hidden="true" /><span>Study Material</span></div>
-        <div className="auth-heading-icon"><LockKeyhole size={23} aria-hidden="true" /></div>
-        <h1 id="auth-title">{step === "verify" ? "Verify your email" : mode === "signup" ? "Create your account" : "Welcome back"}</h1>
-        <p className="auth-subtitle">
-          {step === "verify"
-            ? "Enter the one-time code from your email to activate your account."
-            : "Sign in to keep your learning progress and saved lessons with your account."}
-        </p>
-
-        <p className="auth-device-note"><ShieldCheck size={18} aria-hidden="true" /> One account can be active on up to 2 devices. At the limit, sign out from an older device first.</p>
-
-        {!auth.configured && (
-          <div className="auth-error" role="alert">
-            <AlertCircle size={19} aria-hidden="true" />
-            <span>Authentication is not configured. Add the Supabase URL and public anon key to the Netlify build environment, run the supplied database schema, and redeploy.</span>
-          </div>
-        )}
-
-        {auth.rememberedAccounts.length > 0 && step === "form" && mode === "login" && (
-          <div className="remembered-accounts">
-            <span className="auth-field-label">Choose a remembered account</span>
-            <div className="remembered-account-list">
-              {auth.rememberedAccounts.map((savedEmail) => (
-                <button key={savedEmail} type="button" className={`remembered-account ${email === savedEmail ? "selected" : ""}`} onClick={() => setEmail(savedEmail)}>
-                  <Mail size={17} aria-hidden="true" /><span>{savedEmail}</span>
-                </button>
-              ))}
+        <div className="auth-brand"><FlameLogo size={32} /><span>Study Material</span></div>
+        <div className="auth-main-grid">
+          <aside className="auth-aside">
+            <div>
+              <span className="auth-eyebrow">YOUR PERSONAL STUDY SPACE</span>
+              <h2>Make progress, one lesson at a time.</h2>
+              <p>Keep courses, saved lessons, and learning progress together in one place.</p>
+              <ul className="auth-benefits">
+                <li><Check size={18} aria-hidden="true" /> Pick up where you left off</li>
+                <li><Check size={18} aria-hidden="true" /> Save courses and lessons</li>
+                <li><Check size={18} aria-hidden="true" /> Get help from the AI study assistant</li>
+              </ul>
             </div>
-          </div>
-        )}
+            <p className="auth-device-note"><ShieldCheck size={18} aria-hidden="true" /> Secure account access on up to two devices. Sign-ins expire after 30 days of inactivity.</p>
+          </aside>
 
-        {step === "form" && auth.configured && (
-          <div className="auth-provider-buttons">
-            <button type="button" className="outline-button" disabled={busy} onClick={() => startProvider("google")}>
-              <span className="oauth-provider-mark" aria-hidden="true">G</span> Continue with Google
-            </button>
-            <button type="button" className="outline-button" disabled={busy} onClick={() => startProvider("github")}>
-              <GitBranch size={19} aria-hidden="true" /> Continue with GitHub
-            </button>
-          </div>
-        )}
-
-        {step === "form" && auth.configured && <div className="auth-divider"><span>or use email</span></div>}
-
-        {auth.configured && (
-          <form className="auth-form" onSubmit={submit}>
-            <label>
-              <span>Email address</span>
-              <input
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                autoComplete="email"
-                required
-                disabled={busy || step === "verify"}
-                autoFocus
-              />
-            </label>
-            {step === "verify" ? (
-              <label>
-                <span>Verification code</span>
-                <input
-                  type="text"
-                  value={otp}
-                  onChange={(event) => setOtp(event.target.value.replace(/\s/g, ""))}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={8}
-                  required
-                  disabled={busy}
-                  autoFocus
-                />
-              </label>
-            ) : (
-              <label>
-                <span>Password</span>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                  minLength={8}
-                  required
-                  disabled={busy}
-                />
-              </label>
-            )}
-            {step === "form" && (
-              <label className="auth-admin-toggle">
-                <input type="checkbox" checked={adminMode} onChange={(event) => setAdminMode(event.target.checked)} />
-                <span>Request admin access</span>
-              </label>
-            )}
-            {(error || auth.error) && <p className="auth-error" role="alert"><AlertCircle size={18} aria-hidden="true" />{error || auth.error}</p>}
-            {message && <p className="auth-message" role="status">{message}</p>}
-            <button className="primary-button auth-submit" type="submit" disabled={busy || !email.trim() || (step === "verify" ? !otp.trim() : !password)}>
-              {busy ? <LoaderCircle className="spinner" size={19} /> : null}
-              {step === "verify" ? "Verify code" : mode === "signup" ? "Create account" : "Sign in"}
-            </button>
-            {step === "verify" && (
-              <div className="auth-inline-actions">
-                <button type="button" onClick={resendCode} disabled={busy}>Resend code</button>
-                <button type="button" onClick={() => { setStep("form"); setOtp(""); setError(""); setMessage(""); }}>Change email</button>
-              </div>
-            )}
-            {step === "form" && (
-              <p className="auth-mode-switch">
-                {mode === "signup" ? "Already have an account?" : "New to Study Material?"}{" "}
-                <button type="button" onClick={() => changeMode(mode === "signup" ? "login" : "signup")} disabled={busy}>
-                  {mode === "signup" ? "Sign in" : "Create account"}
-                </button>
+          <div className="auth-panel">
+            <div className="auth-panel-heading">
+              <span className="auth-eyebrow">{step === "verify" ? "SECURE YOUR ACCOUNT" : "ACCOUNT ACCESS"}</span>
+              <h1 id="auth-title">{!auth.configured ? "Sign-in unavailable" : step === "verify" ? "Verify your email" : mode === "signup" ? "Create your account" : "Welcome back"}</h1>
+              <p className="auth-subtitle">
+                {!auth.configured
+                  ? "Account access is temporarily unavailable. Please try again later."
+                  : step === "verify"
+                    ? "Enter the one-time code from your email to activate your account."
+                    : mode === "signup"
+                      ? "Create an account to keep your study progress synced."
+                      : "Sign in to continue learning with your saved progress."}
               </p>
-            )}
-          </form>
-        )}
+            </div>
 
-        <p className="auth-security-note">Passwords are sent only to Supabase over HTTPS. This browser remembers email addresses, never passwords.</p>
+            {!auth.configured ? (
+              <div className="auth-unavailable-note" role="status">
+                  <AlertCircle size={19} aria-hidden="true" />
+                <span>Your account details have not been checked.</span>
+              </div>
+            ) : (
+              <>
+                {auth.rememberedAccounts.length > 0 && step === "form" && mode === "login" && (
+                  <div className="remembered-accounts">
+                    <span className="auth-field-label">Remembered emails</span>
+                    <div className="remembered-account-list">
+                      {auth.rememberedAccounts.map((savedEmail) => (
+                        <button key={savedEmail} type="button" className={`remembered-account ${email === savedEmail ? "selected" : ""}`} onClick={() => setEmail(savedEmail)}>
+                          <Mail size={17} aria-hidden="true" /><span>{savedEmail}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {step === "form" && (
+                  <div className="auth-provider-buttons">
+                    <button type="button" className="outline-button" disabled={busy} onClick={() => startProvider("google")}>
+                      <span className="oauth-provider-mark" aria-hidden="true">G</span> Continue with Google
+                    </button>
+                    <button type="button" className="outline-button" disabled={busy} onClick={() => startProvider("github")}>
+                      <GitBranch size={19} aria-hidden="true" /> Continue with GitHub
+                    </button>
+                  </div>
+                )}
+
+                {step === "form" && <div className="auth-divider"><span>or continue with email</span></div>}
+
+                <form className="auth-form" onSubmit={submit}>
+                  <label>
+                    <span>Email address</span>
+                    <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required disabled={busy || step === "verify"} />
+                  </label>
+                  {step === "verify" ? (
+                    <label>
+                      <span>Verification code</span>
+                      <input type="text" value={otp} onChange={(event) => setOtp(event.target.value.replace(/\s/g, ""))} inputMode="numeric" autoComplete="one-time-code" maxLength={8} required disabled={busy} />
+                    </label>
+                  ) : (
+                    <label>
+                      <span>Password</span>
+                      <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={8} required disabled={busy} />
+                    </label>
+                  )}
+                  {step === "form" && (
+                    <label className="auth-admin-toggle">
+                      <input type="checkbox" checked={adminMode} onChange={(event) => setAdminMode(event.target.checked)} />
+                      <span>Request admin access</span>
+                    </label>
+                  )}
+                  {displayError && (
+                    <div className="auth-error" role="alert">
+                      <AlertCircle size={18} aria-hidden="true" />
+                      <div><strong>{backendSetupError ? "Sign-in is temporarily unavailable" : "Sign-in could not be completed"}</strong><span>{backendSetupError ? "Please try again later." : displayError}</span>
+                      </div>
+                    </div>
+                  )}
+                  {message && <p className="auth-message" role="status">{message}</p>}
+                  <button className="primary-button auth-submit" type="submit" disabled={busy || !email.trim() || (step === "verify" ? !otp.trim() : !password)}>
+                    {busy ? <LoaderCircle className="spinner" size={19} /> : null}
+                    {step === "verify" ? "Verify code" : mode === "signup" ? "Create account" : "Sign in"}
+                  </button>
+                  {step === "verify" && (
+                    <div className="auth-inline-actions">
+                      <button type="button" onClick={resendCode} disabled={busy}>Resend code</button>
+                      <button type="button" onClick={() => { setStep("form"); setOtp(""); setError(""); setMessage(""); }}>Change email</button>
+                    </div>
+                  )}
+                  {step === "form" && (
+                    <p className="auth-mode-switch">
+                      {mode === "signup" ? "Already have an account?" : "New to Study Material?"}{" "}
+                      <button type="button" onClick={() => changeMode(mode === "signup" ? "login" : "signup")} disabled={busy}>
+                        {mode === "signup" ? "Sign in" : "Create account"}
+                      </button>
+                    </p>
+                  )}
+                </form>
+                <p className="auth-security-note">Passwords are sent only to Supabase over HTTPS. This browser remembers emails, never passwords.</p>
+              </>
+            )}
+          </div>
+        </div>
       </section>
     </main>
   );
