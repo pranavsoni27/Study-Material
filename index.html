@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050708" />
+    <meta name="description" content="Study Material — a learning library with an AI study assistant." />
+    <link rel="icon" type="image/svg+xml" href="/flame.svg" />
+    <script>
+      try {
+        const theme =
+          localStorage.getItem("study-material-theme") ||
+          localStorage.getItem("study-studio-theme");
+        document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+        const accent = theme === "light" ? "#2ECC40" : "#00E5FF";
+        const flame = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7.5-3.1 7.5-7.5 0-3.5-2-6.1-4.9-9.2.2 2.4-.7 3.9-2 4.8-.2-3.4-2.1-6.2-5.3-8.1.4 3.9-3.3 7.1-3.3 12.1C4 18.6 7.2 22 12 22Z"/></svg>`;
+        document.querySelector('link[rel="icon"]').href = `data:image/svg+xml,${encodeURIComponent(flame)}`;
+        document.querySelector('meta[name="theme-color"]').content =
+          theme === "light" ? "#FFFFFF" : "#050708";
+      } catch {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
+    <title>Study Material</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
