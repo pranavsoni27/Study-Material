@@ -87,6 +87,12 @@ checks admin status, and every user must still authenticate through a verified
 password account or an enabled OAuth provider. Admin Google sign-in avoids an
 email code because Google verifies the identity.
 
+To provision the primary admin without public signup, create the user in
+Supabase Authentication → Users → Add user, mark the email as confirmed, and
+set a strong, unique password. Then sign in through the normal email/password
+form. Do not use the email address as the password. Admin sessions still use
+the same rolling 30-day inactivity limit; normal activity extends the session.
+
 The device cap counts registered browser profiles. If two devices are active,
 the next sign-in is blocked until the user signs out from an older device.
 Authenticated activity extends the session by 30 days; after 30 days without

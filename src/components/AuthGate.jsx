@@ -46,7 +46,11 @@ export default function AuthGate() {
     try {
       await auth.signInWithProvider(provider, adminMode);
     } catch (requestError) {
-      setError(requestError.message || `${provider} sign-in could not be started.`);
+      const providerLabel = provider === "google" ? "Google" : "GitHub";
+      const message = requestError.message || `${providerLabel} sign-in could not be started.`;
+      setError(/unsupported provider|provider is not enabled/i.test(message)
+        ? `${providerLabel} sign-in isn't enabled for this site yet. Use email and password for now.`
+        : message);
       setBusy(false);
     }
   }
